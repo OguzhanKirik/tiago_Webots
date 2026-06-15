@@ -9,6 +9,18 @@ set(CMAKE_CXX_STANDARD_REQUIRED ON)
 find_package(OpenCV REQUIRED)
 include_directories(${OpenCV_INCLUDE_DIRS})
 
+# Find Eigen3
+find_path(EIGEN3_INCLUDE_DIR Eigen/Dense
+    PATHS
+        /opt/homebrew/include/eigen3
+        /usr/local/include/eigen3
+        /usr/include/eigen3
+)
+
+if(NOT EIGEN3_INCLUDE_DIR)
+    message(FATAL_ERROR "Eigen3 not found. Install Eigen or set EIGEN3_INCLUDE_DIR.")
+endif()
+
 # Find Webots installation
 if(APPLE)
     set(WEBOTS_HOME "/Applications/Webots.app/Contents" CACHE PATH "Path to Webots installation")
@@ -22,6 +34,8 @@ endif()
 include_directories(
     ${CMAKE_CURRENT_SOURCE_DIR}/include
     ${CMAKE_CURRENT_SOURCE_DIR}/include/sensors
+    ${CMAKE_CURRENT_SOURCE_DIR}/include/filters
+    ${EIGEN3_INCLUDE_DIR}
     ${WEBOTS_HOME}/include/controller/c
     ${WEBOTS_HOME}/include/controller/cpp
 )
@@ -38,11 +52,14 @@ set(SOURCES
     src/sensors/depthCameraSensor.cpp
     src/detector.cpp
     src/gripper.cpp
+    src/robotStateEstimator.cpp
     src/sensors/imuSensor.cpp
     src/sensors/jointStateSensor.cpp
     src/sensors/lidarSensor.cpp
     src/sensors/rgbCameraSensor.cpp
     src/sensors/sonarArraySensor.cpp
+    src/wheelOdometry.cpp
+    src/filters/robotUKFState.cpp
 )
 
 set(CONTROLLER_TARGET tiago_robotiq_grippers_cpp)

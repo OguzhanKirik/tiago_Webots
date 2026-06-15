@@ -8,7 +8,10 @@
 class JointStateSensor {
  public:
   static constexpr int kJointSensorCount = 14;
-
+  static constexpr int kRightWheelJointIndex = 12;
+  static constexpr int kLeftWheelJointIndex = 13;
+  static const std::array<std::string, kJointSensorCount> kDefaultSensorNames;
+  
  private:
   std::array<WbDeviceTag, kJointSensorCount> sensorTags;
   std::array<std::string, kJointSensorCount> sensorNames;

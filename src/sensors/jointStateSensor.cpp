@@ -3,6 +3,22 @@
 #include <iostream>
 #include <webots/robot.h>
 
+const std::array<std::string, JointStateSensor::kJointSensorCount> JointStateSensor::kDefaultSensorNames = {
+    "torso_lift_joint_sensor",
+    "arm_1_joint_sensor",
+    "arm_2_joint_sensor",
+    "arm_3_joint_sensor",
+    "arm_4_joint_sensor",
+    "arm_5_joint_sensor",
+    "arm_6_joint_sensor",
+    "arm_7_joint_sensor",
+    "front left finger joint sensor",
+    "front right finger sensor",
+    "head_1_joint_sensor",
+    "head_2_joint_sensor",
+    "wheel_right_joint_sensor",
+    "wheel_left_joint_sensor"};
+
 JointStateSensor::JointStateSensor() : sensorTags{}, isInitialized(false) {
   sensorTags.fill(0);
 }
