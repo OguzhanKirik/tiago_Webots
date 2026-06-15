@@ -149,7 +149,7 @@ bool RobotStateEstimator::updateWithEkf(RobotState &robotState, double dt) {
   return true;
 }
 
-bool RobotStateEstimator::updateWithUkf(RobotState &robotState, double dt) {
+bool RobotStateEstimator::runUkf(RobotState &robotState, double dt) {
   if (dt <= 0.0)
     return false;
   if (!jointStateSensor.isReady())
@@ -167,6 +167,22 @@ bool RobotStateEstimator::updateWithUkf(RobotState &robotState, double dt) {
     ukfState.init(robotState, RobotUKFState::kStateDim, 2);
     isUKFInitialized = true;
   }
+
+  if (!predictUkf(robotState, dt))
+    return false;
+  if (!updateUkfWithImu(robotState))
+    return false;
+  if (!updateUkfWithLidar(robotState))
+    return false;
+
+  ukfState.updateRobotState(robotState);
+  return true;
+}
+
+bool RobotStateEstimator::predictUKF(RobotState &robotState, double dt) {
+  (void)robotState;
+  if (dt <= 0.0)
+    return false;
 
   // Generate sigma points from the current state estimate.
   Eigen::MatrixXd sigmaPoints = ukfState.generateSigmaPoints();
@@ -188,7 +204,10 @@ bool RobotStateEstimator::updateWithUkf(RobotState &robotState, double dt) {
     ukfState.covarianceMatrix += ukfState.weights(i) * diff * diff.transpose();
   }
   ukfState.covarianceMatrix += ukfState.processNoiseCovariance;
+  return true;
+}
 
+bool RobotStateEstimator::updateUKFWithImu(RobotState &robotState) {
   // Predict the IMU measurement [yaw, yaw_rate] from each sigma point.
   Eigen::MatrixXd zsig(2, RobotUKFState::kNumSigmaPoints);
   Eigen::VectorXd zPred = ukfState.computeMeasurementPrediction(zsig);
@@ -220,8 +239,13 @@ bool RobotStateEstimator::updateWithUkf(RobotState &robotState, double dt) {
   ukfState.stateVector += K * zDiff;
   ukfState.stateVector(2) = normalize_angle(ukfState.stateVector(2));
   ukfState.covarianceMatrix -= K * S * K.transpose();
-
-  // Publish the corrected filter state back to RobotState.
-  ukfState.updateRobotState(robotState);
   return true;
 }
+
+bool RobotStateEstimator::updateUKFWithLidar(RobotState &robotState) {
+  (void)robotState;
+  return true;
+}
+
+
+

@@ -21,7 +21,11 @@ class RobotStateEstimator {
 
   // The EKF now accepts IMU data (via robotState) and optional absolute measurements
   bool updateWithEkf(RobotState &robotState, double dt);
-  bool updateWithUkf(RobotState &robotState, double dt);
+
+  bool runUkf(RobotState &robotState, double dt);
+  bool predictUKF(RobotState &robotState, double dt);
+  bool updateUKFWithImu(RobotState &robotState);
+  bool updateUKFWithLidar(RobotState &robotState);
 
  private:
 

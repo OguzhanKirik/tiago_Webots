@@ -265,7 +265,7 @@ int main(int /* argc */, char ** /* argv */) {
                            robotStateEstimator.updateWithEkf(robotState, dt);
       } else if (kEstimatorMode == EstimatorMode::Ukf) {
         robotState.timestamp = currentTime;
-        estimatorUpdated = robotStateEstimator.updateWithUkf(robotState, dt);
+        estimatorUpdated = robotStateEstimator.runUkf(robotState, dt);
       }
     }
 

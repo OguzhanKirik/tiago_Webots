@@ -2,7 +2,6 @@
 #define ROBOT_UKF_STATE_H
 
 #include "Eigen/Dense"
-
 #include "robotState.h"
 
 class RobotUKFState {
@@ -11,11 +10,18 @@ class RobotUKFState {
   ~RobotUKFState() = default;
 
   void init(const RobotState &robotState, int n_dim, int n_noise_dim);
+  
+  //Predict Sstage
   Eigen::MatrixXd generateSigmaPoints();
   void propagateSigmaPoints(const Eigen::MatrixXd &sigmaPoints, double dt);
   Eigen::VectorXd computeMeasurementPrediction(Eigen::MatrixXd &zsig);
+  
+  
   void updateRobotState(RobotState &robotState) const;
 
+
+
+  
   Eigen::VectorXd stateVector;           // [x, y, theta, v, omega]
   Eigen::MatrixXd covarianceMatrix;      // 5x5 uncertainty of the state estimate
   Eigen::MatrixXd predictedSigmaPoints;  // propagated sigma points
